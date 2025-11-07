@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AUXILIO SKILLZ - Demo</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#bgCanvas{height:100%}
+    body{font-family:Inter,system-ui,Arial,Helvetica,sans-serif;color:#fff;background:#0b0b0b;overflow:hidden}
+
+    /* Canvas container */
+    .bg-wrap{position:fixed;inset:0;z-index:0}
+    canvas{display:block;width:100%;height:100%}
+
+    /* Center card */
+    .card{
+      position:relative;
+      z-index:5;
+      width:min(760px,92%);
+      margin:6vh auto;
+      padding:26px;
+      border-radius:18px;
+      border:3px solid rgba(255,255,255,0.95);
+      background:linear-gradient(0deg,rgba(0,0,0,0.55),rgba(0,0,0,0.25));
+      box-shadow:0 8px 40px rgba(0,0,0,0.6), 0 0 120px rgba(255,0,0,0.03) inset;
+    }
+
+    .header{display:flex;align-items:center;justify-content:space-between}
+    .title{font-size:28px;font-weight:700;color:#fff}
+
+    /* Tabs */
+    .tabs{display:flex;gap:12px;margin-top:18px}
+    .tab{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,0.06);cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,0.06)}
+    .tab.active{background:#e11d2b;color:#fff;border-color:#fff}
+
+    .content{margin-top:20px}
+
+    /* Options */
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .option{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.03)}
+    .option input{width:18px;height:18px}
+    .option label{font-weight:600}
+
+    .apply-wrap{margin-top:22px;display:flex;justify-content:center}
+    .apply-btn{background:#fff;color:#000;padding:16px 22px;border-radius:12px;font-weight:800;border:none;cursor:pointer;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+
+    /* Footer small text */
+    .small{margin-top:14px;font-size:13px;opacity:0.85}
+
+    /* Info list */
+    .info-list{display:flex;flex-direction:column;gap:10px}
+    .info-item{background:rgba(255,255,255,0.03);padding:10px;border-radius:8px}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:50;visibility:hidden;opacity:0;transition:all .18s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal-card{width:min(460px,92%);background:#0a0a0a;padding:20px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);text-align:center}
+    .progress{height:12px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;margin-top:12px}
+    .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6a6a,#ff1d1d);border-radius:8px}
+    .close-btn{margin-top:14px;padding:8px 12px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);color:#fff;cursor:pointer}
+
+    /* Responsive small */
+    @media (max-width:520px){.card{padding:16px;border-radius:12px}.title{font-size:20px}}
+  </style>
+</head>
+<body>
+  <div class="bg-wrap"><canvas id="bgCanvas"></canvas></div>
+
+  <div class="card" role="main" aria-label="Panel Auxilio Skillz">
+    <div class="header">
+      <div>
+        <div class="title">AUXILIO SKILLZ</div>
+        <div class="small">Panel de demostración (simulado)</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="tab active" data-tab="aux">AUXILIO</div>
+        <div class="tab" data-tab="info">INFO</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- AUXILIO content -->
+      <div class="pane" id="pane-aux">
+        <div class="options">
+          <label class="option"><input type="checkbox" id="opt-activar"> <span>Activar Auxilio</span></label>
+          <label class="option"><input type="checkbox" id="opt-reducir"> <span>Reducir recoil</span></label>
+          <label class="option"><input type="checkbox" id="opt-brutal"> <span>Modo Brutal</span></label>
+          <div style="display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);font-size:13px;color:#ddd">Opciones para simular</div>
+        </div>
+
+        <div class="apply-wrap">
+          <button class="apply-btn" id="applyBtn">APLICAR FUNCIONES</button>
+        </div>
+
+        <div class="small">Al presionar el botón se simulará el proceso de "abrir" Free Fire (demostración visual: no abre ni modifica juegos).</div>
+      </div>
+
+      <!-- INFO content -->
+      <div class="pane" id="pane-info" style="display:none">
+        <div class="info-list">
+          <div class="info-item">Instagram: <strong>@skillz_ofc</strong></div>
+          <div class="info-item">TikTok: <strong>@skillz_ofc</strong></div>
+          <div class="info-item">YouTube: <strong>@skillz_ofc</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal (simulación) -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <h3 id="modalTitle">Preparando...</h3>
+      <p id="modalMsg">Detectando plataforma...</p>
+      <div class="progress"><i id="progressBar"></i></div>
+      <button class="close-btn" id="modalClose">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // Tabs behavior
+    document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.getAttribute('data-tab');
+      document.getElementById('pane-aux').style.display = tab==='aux' ? 'block' : 'none';
+      document.getElementById('pane-info').style.display = tab==='info' ? 'block' : 'none';
+    }));
+
+    // Apply button simulation
+    const applyBtn = document.getElementById('applyBtn');
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMsg = document.getElementById('modalMsg');
+    const progressBar = document.getElementById('progressBar');
+    const closeBtn = document.getElementById('modalClose');
+
+    function detectPlatform(){
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      if(/android/i.test(ua)) return 'Android';
+      if(/iPad|iPhone|iPod/.test(ua) && !window.MSStream) return 'iOS';
+      return 'Desconocido';
+    }
+
+    function simulateOpen(){
+      const platform = detectPlatform();
+      modalTitle.textContent = 'Simulación: Abriendo Free Fire';
+      modalMsg.textContent = 'Plataforma detectada: ' + platform + '\nIniciando... (esto es sólo una demostración)';
+      modal.classList.add('show');
+      progressBar.style.width = '0%';
+      let pct = 0;
+      const timer = setInterval(()=>{
+        pct += Math.random()*12;
+        if(pct>100) pct=100;
+        progressBar.style.width = pct + '%';
+        if(pct>=100){
+          clearInterval(timer);
+          modalMsg.textContent = 'Simulación completa. Se habría intentado abrir: ' + (platform==='iOS' ? 'Free Fire (iOS)' : (platform==='Android' ? 'Free Fire (Android)' : 'Free Fire (Plataforma desconocida)')) + '.\nRecuerda: esto es sólo una simulación de UI y no abre aplicaciones.';
+        }
+      },350);
+    }
+
+    applyBtn.addEventListener('click',()=>{
+      // small visual toggle to show which options selected
+      const activar = document.getElementById('opt-activar').checked;
+      const reducir = document.getElementById('opt-reducir').checked;
+      const brutal = document.getElementById('opt-brutal').checked;
+      // update title based on options
+      let title = 'Aplicando';
+      if(activar) title += ' · Activar';
+      if(reducir) title += ' · Reducir recoil';
+      if(brutal) title += ' · Modo Brutal';
+      modalTitle.textContent = title;
+      simulateOpen();
+    });
+
+    closeBtn.addEventListener('click',()=>{modal.classList.remove('show')});
+
+    // Background canvas: particles + connecting lines (simple)
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth;
+    let H = canvas.height = innerHeight;
+
+    const particles = [];
+    const count = Math.max(16, Math.floor((W*H)/60000));
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+
+    function initParticles(){
+      particles.length=0;
+      for(let i=0;i<count;i++){
+        particles.push({x:rand(0,W),y:rand(0,H),vx:rand(-0.4,0.4),vy:rand(-0.4,0.4),r:rand(0.6,1.8)})
+      }
+    }
+
+    function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;initParticles();}
+    addEventListener('resize',resize);
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      // subtle background gradient
+      const g = ctx.createLinearGradient(0,0,W,H);
+      g.addColorStop(0,'#07060a');g.addColorStop(1,'#0b0610');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+      // draw lines between particles close to each other
+      for(let i=0;i<particles.length;i++){
+        const p = particles[i];
+        for(let j=i+1;j<particles.length;j++){
+          const q = particles[j];
+          const dx = p.x-q.x; const dy = p.y-q.y; const d2 = dx*dx+dy*dy;
+          if(d2<25000){
+            const alpha = 1 - (d2/25000);
+            ctx.strokeStyle = 'rgba(255,29,29,' + (alpha*0.18) + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+          }
+        }
+      }
+
+      // draw particles
+      for(const p of particles){
+        ctx.beginPath();ctx.fillStyle='rgba(255,255,255,0.85)';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+      }
+
+      // update
+      for(const p of particles){
+        p.x += p.vx; p.y += p.vy;
+        if(p.x<0 || p.x>W) p.vx *= -1;
+        if(p.y<0 || p.y>H) p.vy *= -1;
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    initParticles();draw();
+
+    // Accessibility: allow keyboard to switch tabs
+    document.addEventListener('keydown',(e)=>{
+      if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
+        const tabs = Array.from(document.querySelectorAll('.tab'));
+        const activeIdx = tabs.findIndex(t=>t.classList.contains('active'));
+        let next = activeIdx + (e.key==='ArrowRight'?1:-1);
+        if(next<0) next=tabs.length-1; if(next>=tabs.length) next=0;
+        tabs[next].click();
+      }
+    });
+
+  </script>
+</body>
+</html>
